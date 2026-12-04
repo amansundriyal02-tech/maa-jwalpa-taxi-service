@@ -28,4 +28,33 @@ document.getElementById("bookingForm").addEventListener("submit",e=>{e.preventDe
 document.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>document.querySelector('[name="destination"]').value=a.dataset.dest));
 document.querySelector('[name="date"]').min=new Date().toISOString().slice(0,10);
 const translations=[["Choose your ride","अपनी सवारी चुनें"],["Travel services","हमारी ट्रैवल सेवाएँ"],["Popular routes from Dehradun","देहरादून से लोकप्रिय रूट"],["Tell us about your journey.","हमें अपनी यात्रा के बारे में बताएं।"],["Plan Your Ride","अपना सफ़र प्लान करें"]];let hindi=false;document.getElementById("lang").onclick=()=>{hindi=!hindi;document.getElementById("lang").textContent=hindi?"English":"हिन्दी";document.querySelectorAll(".center h2").forEach((el,i)=>{if(translations[i])el.textContent=hindi?translations[i][1]:translations[i][0]});document.querySelector(".booking h2").textContent=hindi?translations[3][1]:translations[3][0];document.querySelector(".hero .btn").textContent=hindi?translations[4][1]:translations[4][0]};
-</script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+ const sb=window.supabase.createClient("https://thicjgiqsddktwhukugc.supabase.co","sb_publishable_JJ3nxe9h8rGCsDrg5lzcHg_h-4znAza");
+ const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ try{
+  const {data:setting}=await sb.from("site_settings").select("data").eq("id",1).single();
+  const d=setting?.data||{};
+  if(d.business_name){document.querySelector(".brand").innerHTML=esc(d.business_name.toUpperCase())+"<small>TAXI SERVICE</small>";document.title=d.business_name+" | Dehradun"}
+  if(d.hero_title)document.querySelector(".hero h1").textContent=d.hero_title;
+  if(d.hero_text)document.querySelector(".hero .wrap>p").textContent=d.hero_text;
+  if(d.tagline)document.querySelector(".band h2").textContent=d.tagline;
+  if(d.location)document.querySelector(".top .wrap>span").textContent=d.location;
+  const phone=(d.phone||"8126277545").replace(/\D/g,"");
+  const wa=(d.whatsapp||"918126277545").replace(/\D/g,"");
+  document.querySelectorAll('a[href^="tel:"]').forEach(a=>{a.href="tel:+ "+phone;a.href="tel:+"+phone;a.textContent="+ "+phone});
+  document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>{const old=new URL(a.href);a.href="https://wa.me/"+wa+(old.search||"")});
+  const services=(d.services||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  if(services.length){const box=document.querySelector("#services .services");box.innerHTML=services.map((s,i)=>'<div class="service"><h3>'+esc(s)+'</h3><p>Contact us to plan this journey from Dehradun.</p></div>').join("")}
+  const routes=(d.routes||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  if(routes.length){const box=document.querySelector("#routes .wrap.routes>div:last-child");box.innerHTML=routes.map((s,i)=>'<a class="route" href="#booking" data-dest="'+esc(s)+'"><span>'+String(i+1).padStart(2,"0")+'</span>Dehradun – '+esc(s)+' ↗</a>').join("");box.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>document.querySelector('[name="destination"]').value=a.dataset.dest))}
+  const {data:vehicles}=await sb.from("vehicles").select("*").eq("active",true).order("sort_order").order("created_at");
+  if(vehicles?.length){document.querySelector("#fleet .grid").innerHTML=vehicles.map(v=>'<article class="card"><img src="'+esc(v.image_url)+'" alt="'+esc(v.name)+'"><div><span class="tag">'+esc(v.category||v.seats)+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description)+'</p><a href="#booking">Enquire →</a></div></article>').join("")}
+  const {data:photos}=await sb.from("gallery").select("*").order("created_at",{ascending:false});
+  if(photos?.length){const section=document.createElement("section");section.className="section soft";section.id="gallery";section.innerHTML='<div class="wrap"><div class="center"><div class="eyebrow">ON THE ROAD</div><h2>Travel Gallery</h2><p>Photos from our vehicles and journeys.</p></div><div class="grid">'+photos.map(p=>'<article class="card"><img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'"><div><h3>'+esc(p.title)+'</h3></div></article>').join("")+'</div></div>';document.querySelector("#booking").before(section)}
+ }catch(e){console.warn("Live website content could not be loaded:",e)}
+})();
+</script>
+</body></html>

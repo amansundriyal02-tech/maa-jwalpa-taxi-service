@@ -22,8 +22,8 @@
 <section class="panel tabpane" id="gallery"><h2>Travel photo gallery</h2><p>Upload photos of your actual vehicles, trips and travel destinations.</p><form id="galleryForm"><label>Photo title</label><input id="gtitle" placeholder="e.g. Our Innova at Mussoorie"><label>Select photo</label><input id="gimage" type="file" accept="image/png,image/jpeg,image/webp" required><button class="btn green" style="margin-top:12px">Upload photo</button></form><hr style="border:0;border-top:1px solid #e5eaee;margin:22px 0"><div class="grid" id="galleryList"></div></section>
 </section></main>
 <script>
-const SUPABASE_URL="PASTE_YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY="PASTE_YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL="https://thicjgiqsddktwhukugc.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_JJ3nxe9h8rGCsDrg5lzcHg_h-4znAza";
 const configured=SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("PASTE_");
 const $=id=>document.getElementById(id);let db=null,settings={};
 function notice(message,error=false){const el=$("status");el.textContent=message;el.style.display="block";el.style.background=error?"#fee4e2":"#eef6f0";el.style.color=error?"#b42318":"#14532d"}

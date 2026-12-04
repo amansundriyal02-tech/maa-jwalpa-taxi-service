@@ -43,9 +43,9 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   if(d.hero_text)document.querySelector(".hero .wrap>p").textContent=d.hero_text;
   if(d.tagline)document.querySelector(".band h2").textContent=d.tagline;
   if(d.location)document.querySelector(".top .wrap>span").textContent=d.location;
-  const phone=(d.phone||"8126277545").replace(/\D/g,"");
+  const phone=(d.phone||"8126277545").replace(/\D/g,"").slice(-10);
   const wa=(d.whatsapp||"918126277545").replace(/\D/g,"");
-  document.querySelectorAll('a[href^="tel:"]:not(.secondary-phone)').forEach(a=>{a.href="tel:+"+phone;a.textContent="+ "+phone});
+  document.querySelectorAll('a[href^="tel:"]:not(.secondary-phone)').forEach(a=>{a.href="tel:+91"+phone;a.textContent="+91 "+phone.slice(0,4)+" "+phone.slice(4)});
   document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>{const old=new URL(a.href);a.href="https://wa.me/"+wa+(old.search||"")});
   const services=(d.services||"").split("\n").map(x=>x.trim()).filter(Boolean);
   if(services.length){const box=document.querySelector("#services .services");box.innerHTML=services.map((s,i)=>'<div class="service"><h3>'+esc(s)+'</h3><p>Contact us to plan this journey from Dehradun.</p></div>').join("")}

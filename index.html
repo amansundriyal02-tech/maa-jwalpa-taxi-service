@@ -97,6 +97,20 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   try{
     const {data:setting}=await sb.from("site_settings").select("data").eq("id",1).single();
     Object.assign(d, setting?.data||{});
+    const aboutName=document.getElementById("aboutFounderName");
+    const aboutTitle=document.getElementById("aboutFounderTitle");
+    const aboutBio=document.getElementById("aboutFounderBio");
+    const photoSlot=document.getElementById("founderPhotoSlot");
+    if(aboutName)aboutName.textContent=d.founder_name||"Ashish Anthwal";
+    if(aboutTitle)aboutTitle.textContent=d.founder_title||"Founder, Maa Jwalpa Taxi Service";
+    if(aboutBio&&d.founder_bio)aboutBio.textContent=d.founder_bio;
+    if(photoSlot&&d.founder_image_url){
+      const img=document.createElement("img");
+      img.src=d.founder_image_url; img.alt=d.founder_name||"Founder";
+      img.style.cssText="width:100%;max-width:390px;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66";
+      img.onerror=()=>console.warn("Founder photo URL could not be loaded");
+      photoSlot.replaceChildren(img); photoSlot.style.display="block";
+    }
     if(d.business_name){document.title=d.business_name+" | Dehradun"}
     if(d.hero_title)document.querySelector(".hero h1").textContent=d.hero_title;
     if(d.hero_text)document.querySelector(".hero .wrap>p").textContent=d.hero_text;
@@ -110,11 +124,7 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
     if(services.length){const box=document.querySelector("#services .services");box.innerHTML=services.map((s,i)=>'<div class="service"><h3>'+esc(s)+'</h3><p>Contact us to plan this journey from Dehradun.</p></div>').join("")}
     const routes=(d.routes||"").split("\n").map(x=>x.trim()).filter(Boolean);
     if(routes.length){const box=document.querySelector("#routes .wrap.routes>div:last-child");box.innerHTML=routes.map((s,i)=>'<a class="route" href="#booking" data-dest="'+esc(s)+'"><span>'+String(i+1).padStart(2,"0")+'</span>Dehradun – '+esc(s)+' ↗</a>').join("");box.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>document.querySelector('[name="destination"]').value=a.dataset.dest))}
-    const aboutName=document.getElementById("aboutFounderName"),aboutTitle=document.getElementById("aboutFounderTitle"),aboutBio=document.getElementById("aboutFounderBio"),photoSlot=document.getElementById("founderPhotoSlot");
-    if(aboutName)aboutName.textContent=d.founder_name||"Ashish Anthwal";
-    if(aboutTitle)aboutTitle.textContent=d.founder_title||"Founder, Maa Jwalpa Taxi Service";
-    if(aboutBio&&d.founder_bio)aboutBio.textContent=d.founder_bio;
-    if(photoSlot&&d.founder_image_url){photoSlot.style.display="block";photoSlot.innerHTML='<img src="'+esc(d.founder_image_url)+'" alt="'+esc(d.founder_name||"Founder")+'" style="width:100%;max-width:390px;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66">'}
+
   
   }catch(e){console.warn("Public settings unavailable; check site_settings SELECT policy:",e.message)}
   try{

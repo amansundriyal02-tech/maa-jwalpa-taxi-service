@@ -128,10 +128,22 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   
   }catch(e){console.warn("Public settings unavailable; check site_settings SELECT policy:",e.message)}
   try{
-    const {data:vehicles, error:vehicleError}=await sb.from("vehicles").select("*").eq("active",true).order("sort_order").order("created_at");if(vehicleError)console.warn("Fleet could not load:",vehicleError.message);
-    if(vehicles?.length){document.querySelector("#fleet .grid").innerHTML=vehicles.map(v=>'<article class="card"><img src="'+esc(v.image_url)+'" alt="'+esc(v.name)+'"><div><span class="tag">'+esc(v.category||v.seats)+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description)+'</p><a href="#booking">Enquire →</a></div></article>').join("")}
-  
-  }catch(e){console.warn("Public fleet unavailable; check vehicles SELECT policy:",e.message)}
+    const {data:vehicles, error:vehicleError}=await sb.from("vehicles")
+      .select("id,name,category,seats,description,image_url,active,sort_order")
+      .eq("active",true)
+      .order("sort_order",{ascending:true});
+    if(vehicleError) throw vehicleError;
+    if(vehicles && vehicles.length){
+      const fleetGrid=document.querySelector("#fleet .grid");
+      fleetGrid.innerHTML=vehicles.map(v=>
+        '<article class="card"><img src="'+esc(v.image_url||"")+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+"</p><a href=\"#booking\">Enquire →</a></div></article>"
+      ).join("");
+    } else { console.warn("Fleet query returned no active vehicles"); }
+  }catch(e){
+    console.error("Fleet query failed:",e.message);
+    const note=document.querySelector("#fleet .note");
+    if(note)note.textContent="Vehicle listings are temporarily unavailable. Please contact us for availability.";
+  }
   try{
     const {data:photos}=await sb.from("gallery").select("*").order("created_at",{ascending:false});
     if(photos?.length){const section=document.createElement("section");section.className="section soft";section.id="gallery";section.innerHTML='<div class="wrap"><div class="center"><div class="eyebrow">ON THE ROAD</div><h2>Travel Gallery</h2><p>Photos from our vehicles and journeys.</p></div><div class="grid">'+photos.map(p=>'<article class="card"><img src="'+esc(p.image_url)+'" alt="'+esc(p.title)+'"><div><h3>'+esc(p.title)+'</h3></div></article>').join("")+'</div></div>';document.querySelector("#booking").before(section)}

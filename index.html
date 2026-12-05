@@ -150,6 +150,52 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   
   }catch(e){console.warn("Public gallery unavailable; check gallery SELECT policy:",e.message)}
 
+  // Keep the public page synchronized with Owner Panel changes.
+  async function refreshLiveOwnerContent(){
+    try{
+      const {data:setting,error:se}=await sb.from("site_settings").select("data").eq("id",1).maybeSingle();
+      if(se) throw se;
+      const d=setting?.data||{};
+      const name=document.getElementById("aboutFounderName");
+      const title=document.getElementById("aboutFounderTitle");
+      const bio=document.getElementById("aboutFounderBio");
+      const slot=document.getElementById("founderPhotoSlot");
+      if(name) name.textContent=d.founder_name||"Ashish Anthwal";
+      if(title) title.textContent=d.founder_title||"Founder, Maa Jwalpa Taxi Service";
+      if(bio) bio.textContent=d.founder_bio||"";
+      if(slot){
+        if(d.founder_image_url){
+          let img=slot.querySelector("img");
+          if(!img){img=document.createElement("img");img.alt="Founder";img.style.cssText="width:100%;max-width:390px;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66";slot.replaceChildren(img)}
+          if(img.src!==d.founder_image_url) img.src=d.founder_image_url;
+          slot.style.display="block";
+        }else{slot.replaceChildren();slot.style.display="none"}
+      }
+    }catch(e){console.warn("Owner profile refresh failed:",e.message)}
+    try{
+      const {data:vehicles,error}=await sb.from("vehicles").select("*").order("sort_order",{ascending:true});
+      if(error) throw error;
+      const grid=document.getElementById("liveFleetGrid");
+      if(grid){
+        const rows=vehicles||[];
+        if(rows.length){
+          grid.innerHTML=rows.map(v=>'<article class="card"><img src="'+esc(v.image_url||"")+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+'</p><a href="#booking">Enquire →</a></div></article>').join("");
+        }else{
+          grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#d1d8e4;padding:24px">No vehicles are listed yet. Please contact us for availability.</p>';
+        }
+      }
+    }catch(e){console.warn("Live fleet refresh failed:",e.message)}
+  }
+  await refreshLiveOwnerContent();
+  // Realtime events update immediately; polling/focus refresh is a fallback.
+  const liveChannel=sb.channel("public-owner-panel-sync")
+    .on("postgres_changes",{event:"*",schema:"public",table:"vehicles"},()=>refreshLiveOwnerContent())
+    .on("postgres_changes",{event:"*",schema:"public",table:"site_settings"},()=>refreshLiveOwnerContent())
+    .subscribe();
+  setInterval(()=>{if(document.visibilityState==="visible")refreshLiveOwnerContent()},10000);
+  window.addEventListener("focus",refreshLiveOwnerContent);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLiveOwnerContent()});
+
 })();
 </script>
 </body></html>

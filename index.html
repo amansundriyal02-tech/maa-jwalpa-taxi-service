@@ -162,12 +162,9 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
     if(title) title.textContent=d.founder_title||"Founder, Maa Jwalpa Taxi Service";
     if(bio) bio.textContent=d.founder_bio||"";
     if(!slot) return;
-    const url=String(d.founder_image_url||"").trim();
-    if(!url){
-      slot.innerHTML='<p style="color:#d1d8e4;padding:18px;border:1px dashed #c6a15b;border-radius:12px">Founder photo will appear here when saved in Owner Panel.</p>';
-      slot.style.display="block";
-      return;
-    }
+    const savedUrl=String(d.founder_image_url||"").trim();
+    const fallbackUrl="assets/ashish-founder.jpg";
+    const url=savedUrl||fallbackUrl;
     let img=slot.querySelector("img");
     if(!img){
       img=document.createElement("img");
@@ -179,7 +176,8 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
       slot.replaceChildren(img);
     }
     img.onerror=()=>{
-      slot.innerHTML='<p style="color:#ffd9d9;padding:18px;border:1px solid #b86b6b;border-radius:12px">Founder photo URL saved, but the image could not load. Please check the photo URL in Owner Panel.</p>';
+      if(img.dataset.fallbackTried!=="yes" && url!==fallbackUrl){img.dataset.fallbackTried="yes";img.src=fallbackUrl;return;}
+      slot.innerHTML='<p style="color:#ffd9d9;padding:18px;border:1px solid #b86b6b;border-radius:12px">Founder photo could not be loaded. Please contact us.</p>';
       console.error("Founder photo failed to load",url);
     };
     img.src=url;

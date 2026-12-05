@@ -180,9 +180,12 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
       slot.innerHTML='<p style="color:#ffd9d9;padding:18px;border:1px solid #b86b6b;border-radius:12px">Founder photo could not be loaded. Please contact us.</p>';
       console.error("Founder photo failed to load",url);
     };
-    img.src=url;
+    img.src=url + (url.includes("?") ? "&" : "?") + "v=owner-photo-2";
     slot.style.display="block";
   }
+
+  // Show the supplied owner portrait immediately, even if Supabase is slow or its public SELECT policy fails.
+  renderFounderProfile({});
 
   // Keep the public page synchronized with Owner Panel changes.
   async function refreshLiveOwnerContent(){

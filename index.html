@@ -130,8 +130,7 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   }catch(e){console.warn("Public settings unavailable; check site_settings SELECT policy:",e.message)}
   try{
     const {data:vehicles, error:vehicleError}=await sb.from("vehicles")
-      .select("*")
-      .eq("active",true);
+      .select("*");
     if(vehicleError) throw vehicleError;
     if(vehicles && vehicles.length){
       const fleetGrid=document.getElementById("liveFleetGrid");

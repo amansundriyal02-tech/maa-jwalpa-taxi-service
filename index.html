@@ -150,27 +150,51 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   
   }catch(e){console.warn("Public gallery unavailable; check gallery SELECT policy:",e.message)}
 
+  // Put the founder section in the normal page flow before Contact.
+  const founderSection=document.getElementById("about-us");
+  const contactFooter=document.getElementById("contact");
+  if(founderSection&&contactFooter) contactFooter.before(founderSection);
+
+  function renderFounderProfile(d){
+    const name=document.getElementById("aboutFounderName");
+    const title=document.getElementById("aboutFounderTitle");
+    const bio=document.getElementById("aboutFounderBio");
+    const slot=document.getElementById("founderPhotoSlot");
+    if(name) name.textContent=d.founder_name||"Ashish Anthwal";
+    if(title) title.textContent=d.founder_title||"Founder, Maa Jwalpa Taxi Service";
+    if(bio) bio.textContent=d.founder_bio||"";
+    if(!slot) return;
+    const url=String(d.founder_image_url||"").trim();
+    if(!url){
+      slot.innerHTML='<p style="color:#d1d8e4;padding:18px;border:1px dashed #c6a15b;border-radius:12px">Founder photo will appear here when saved in Owner Panel.</p>';
+      slot.style.display="block";
+      return;
+    }
+    let img=slot.querySelector("img");
+    if(!img){
+      img=document.createElement("img");
+      img.alt=(d.founder_name||"Founder")+" - Maa Jwalpa Taxi Service";
+      img.loading="eager";
+      img.decoding="async";
+      img.referrerPolicy="no-referrer";
+      img.style.cssText="display:block;width:100%;max-width:390px;height:auto;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66";
+      slot.replaceChildren(img);
+    }
+    img.onerror=()=>{
+      slot.innerHTML='<p style="color:#ffd9d9;padding:18px;border:1px solid #b86b6b;border-radius:12px">Founder photo URL saved, but the image could not load. Please check the photo URL in Owner Panel.</p>';
+      console.error("Founder photo failed to load",url);
+    };
+    img.src=url;
+    slot.style.display="block";
+  }
+
   // Keep the public page synchronized with Owner Panel changes.
   async function refreshLiveOwnerContent(){
     try{
       const {data:setting,error:se}=await sb.from("site_settings").select("data").eq("id",1).maybeSingle();
       if(se) throw se;
       const d=setting?.data||{};
-      const name=document.getElementById("aboutFounderName");
-      const title=document.getElementById("aboutFounderTitle");
-      const bio=document.getElementById("aboutFounderBio");
-      const slot=document.getElementById("founderPhotoSlot");
-      if(name) name.textContent=d.founder_name||"Ashish Anthwal";
-      if(title) title.textContent=d.founder_title||"Founder, Maa Jwalpa Taxi Service";
-      if(bio) bio.textContent=d.founder_bio||"";
-      if(slot){
-        if(d.founder_image_url){
-          let img=slot.querySelector("img");
-          if(!img){img=document.createElement("img");img.alt="Founder";img.style.cssText="width:100%;max-width:390px;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66";slot.replaceChildren(img)}
-          if(img.src!==d.founder_image_url) img.src=d.founder_image_url;
-          slot.style.display="block";
-        }else{slot.replaceChildren();slot.style.display="none"}
-      }
+      renderFounderProfile(d);
     }catch(e){console.warn("Owner profile refresh failed:",e.message)}
     try{
       const {data:vehicles,error}=await sb.from("vehicles").select("*").order("sort_order",{ascending:true});

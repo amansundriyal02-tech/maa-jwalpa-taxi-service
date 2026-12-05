@@ -96,7 +96,7 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   let d={};
   try{
     const {data:setting}=await sb.from("site_settings").select("data").eq("id",1).single();
-    const d=setting?.data||{};
+    Object.assign(d, setting?.data||{});
     if(d.business_name){document.title=d.business_name+" | Dehradun"}
     if(d.hero_title)document.querySelector(".hero h1").textContent=d.hero_title;
     if(d.hero_text)document.querySelector(".hero .wrap>p").textContent=d.hero_text;

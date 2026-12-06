@@ -23,7 +23,7 @@
 </section></main>
 <script>
 const SUPABASE_URL="https://thicjgiqsddktwhukugc.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_JJ3nxe9h8rGCsDrg5lzcHg_h-4znAza";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoaWNqZ2lxc2Rka3R3aHVrdWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTE2NTksImV4cCI6MjExMTkyNzY1OX0.YSweOoTdecYMYklR9vljBCd5Jx_j9nZ6vWAADFmMVq8";
 const configured=SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_ANON_KEY.includes("PASTE_");
 const $=id=>document.getElementById(id);let db=null,settings={};
 function notice(message,error=false){const inLogin=!$("loginBox").classList.contains("hidden");const el=inLogin?$("loginStatus"):$("status");el.textContent=message;el.style.display="block";el.style.background=error?"#fee4e2":"#eef6f0";el.style.color=error?"#b42318":"#14532d"}

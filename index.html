@@ -64,7 +64,7 @@ footer{background:#11182e}
  <div class="wrap">
   <div class="center"><div class="eyebrow">OUR STORY & PURPOSE</div><h2>About Maa Jwalpa Taxi Service</h2><p>Rooted in faith, guided by responsibility, and driven by a commitment to better journeys.</p></div>
   <div id="founderAboutContent" style="display:grid;grid-template-columns:minmax(220px,.8fr) 1.2fr;gap:38px;align-items:center;margin-top:32px">
-   <div id="founderPhotoSlot"><img src="assets/ashish-founder-2026.jpg" alt="Ashish Anthwal, Founder of Maa Jwalpa Taxi Service" loading="eager" style="display:block;width:100%;max-width:390px;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66"></div>
+   <div id="founderPhotoSlot"><img src="https://thicjgiqsddktwhukugc.supabase.co/storage/v1/object/public/taxi-photos/1796528638023-02fefc4c-5bb0-404a-8b5c-d7e7b3d7fc5f.png?v=1796528638023" alt="Ashish Anthwal, Founder of Maa Jwalpa Taxi Service" loading="eager" style="display:block;width:100%;max-width:390px;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66"></div>
    <div><div class="eyebrow">THE PERSON BEHIND THE JOURNEY</div><h2 id="aboutFounderName" style="color:#f2d69a">Ashish Anthwal</h2><p id="aboutFounderTitle" style="color:#dfbd79;font-weight:700">Founder, Maa Jwalpa Taxi Service</p><p id="aboutFounderBio" style="color:#d1d8e4;white-space:pre-line">Maa Jwalpa Taxi Service was founded with faith in Kuldevi Maa Jwalpa and a commitment to dependable journeys from Dehradun across Uttarakhand.</p><p style="color:#c0c8d7;font-size:13px">Dehradun, Uttarakhand, India</p></div>
   </div>
   <div class="grid" style="margin-top:34px">
@@ -164,7 +164,7 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
     if(bio) bio.textContent=d.founder_bio||"";
     if(!slot) return;
     const savedUrl=String(d.founder_image_url||"").trim();
-    const fallbackUrl="assets/ashish-founder-2026.jpg";
+    const fallbackUrl="https://thicjgiqsddktwhukugc.supabase.co/storage/v1/object/public/taxi-photos/1796528638023-02fefc4c-5bb0-404a-8b5c-d7e7b3d7fc5f.png";
     const url=savedUrl||fallbackUrl;
     let img=slot.querySelector("img");
     if(!img){

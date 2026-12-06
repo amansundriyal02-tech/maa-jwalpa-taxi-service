@@ -132,13 +132,13 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   }catch(e){console.warn("Public settings unavailable; check site_settings SELECT policy:",e.message)}
   try{
     const {data:vehicles, error:vehicleError}=await sb.from("vehicles")
-      .select("*");
+      .select("*").eq("active",true).order("sort_order",{ascending:true});
     if(vehicleError) throw vehicleError;
     if(vehicles && vehicles.length){
       const fleetGrid=document.getElementById("liveFleetGrid");
       vehicles.sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
       fleetGrid.innerHTML=vehicles.map(v=>
-        '<article class="card"><img src="'+esc(v.image_url||"")+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+"</p><a href=\"#booking\">Enquire →</a></div></article>"
+        '<article class="card"><img src="'+esc(v.image_url ? v.image_url + (v.image_url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(v.updated_at || v.created_at || Date.now()) : '')+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+"</p><a href=\"#booking\">Enquire →</a></div></article>"
       ).join("");
     } else { const fleetGrid=document.getElementById("liveFleetGrid"); if(fleetGrid) fleetGrid.innerHTML="<p style=\"grid-column:1/-1;text-align:center;color:#d1d8e4;padding:24px\">Our vehicle photos and details are being updated. Please call us to confirm availability.</p>"; console.warn("Fleet query returned no active vehicles"); }
   }catch(e){
@@ -196,13 +196,13 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
       renderFounderProfile(d);
     }catch(e){console.warn("Owner profile refresh failed:",e.message)}
     try{
-      const {data:vehicles,error}=await sb.from("vehicles").select("*").order("sort_order",{ascending:true});
+      const {data:vehicles,error}=await sb.from("vehicles").select("*").eq("active",true).order("sort_order",{ascending:true});
       if(error) throw error;
       const grid=document.getElementById("liveFleetGrid");
       if(grid){
         const rows=vehicles||[];
         if(rows.length){
-          grid.innerHTML=rows.map(v=>'<article class="card"><img src="'+esc(v.image_url||"")+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+'</p><a href="#booking">Enquire →</a></div></article>').join("");
+          grid.innerHTML=rows.map(v=>'<article class="card"><img src="'+esc(v.image_url ? v.image_url + (v.image_url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(v.updated_at || v.created_at || Date.now()) : '')+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+'</p><a href="#booking">Enquire →</a></div></article>').join("");
         }else{
           grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#d1d8e4;padding:24px">No vehicles are listed yet. Please contact us for availability.</p>';
         }

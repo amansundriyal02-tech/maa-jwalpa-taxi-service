@@ -93,7 +93,7 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async function(){
- const sb=window.supabase.createClient("https://thicjgiqsddktwhukugc.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoaWNqZ2lxc2Rka3R3aHVrdWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTE2NTksImV4cCI6MjExMTkyNzY1OX0.YSweOoTdecYMYklR9vljBCd5Jx_j9nZ6vWAADFmMVq8",{global:{fetch:(url,options={})=>fetch(url,{...options,cache:"no-store",headers:{...(options.headers||{}),"Cache-Control":"no-cache"}})}});
+ const sb=window.supabase.createClient("https://thicjgiqsddktwhukugc.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoaWNqZ2lxc2Rka3R3aHVrdWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTE2NTksImV4cCI6MjExMTkyNzY1OX0.YSweOoTdecYMYklR9vljBCd5Jx_j9nZ6vWAADFmMVq8",{});
  const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  try{
   let d={};

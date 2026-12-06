@@ -185,38 +185,47 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
     slot.style.display="block";
   }
 
-  // Show the supplied owner portrait immediately, even if Supabase is slow or its public SELECT policy fails.
-  renderFounderProfile({});
-
-  // Keep the public page synchronized with Owner Panel changes.
+  // Keep every owner-editable section synchronized with Supabase.
+  function applyPublicSettings(d){
+    renderFounderProfile(d);
+    if(d.business_name) document.title=d.business_name+" | Dehradun";
+    if(d.hero_title){const el=document.querySelector(".hero h1");if(el)el.textContent=d.hero_title;}
+    if(d.hero_text){const el=document.querySelector(".hero .wrap>p");if(el)el.textContent=d.hero_text;}
+    if(d.tagline){const el=document.querySelector(".band h2");if(el)el.textContent=d.tagline;}
+    if(d.location){const el=document.querySelector(".top .wrap>span");if(el)el.textContent=d.location;}
+    const phone=String(d.contact_phone||d.phone||"8126277545").replace(/\\D/g,"").slice(-10);
+    const wa=String(d.whatsapp||"918126277545").replace(/\\D/g,"");
+    document.querySelectorAll('a[href^="tel:"]:not(.secondary-phone)').forEach(a=>{a.href="tel:+91"+phone;a.textContent="+91 "+phone.slice(0,4)+" "+phone.slice(4)});
+    document.querySelectorAll('a[href*="wa.me/"]:not(.owner-whatsapp)').forEach(a=>{try{const old=new URL(a.href);a.href="https://wa.me/"+wa+(old.search||"")}catch(e){}});
+    const services=String(d.services||"").split("\\n").map(x=>x.trim()).filter(Boolean);
+    if(services.length){const box=document.querySelector("#services .services");if(box)box.innerHTML=services.map(x=>'<div class="service"><h3>'+esc(x)+'</h3><p>Contact us to plan this journey from Dehradun.</p></div>').join("");}
+    const routes=String(d.routes||"").split("\\n").map(x=>x.trim()).filter(Boolean);
+    if(routes.length){const box=document.querySelector("#routes .wrap.routes>div:last-child");if(box){box.innerHTML=routes.map((x,i)=>'<a class="route" href="#booking" data-dest="'+esc(x)+'"><span>'+String(i+1).padStart(2,"0")+'</span>Dehradun – '+esc(x)+' ↗</a>').join("");box.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>{const dest=document.querySelector('[name="destination"]');if(dest)dest.value=a.dataset.dest;}));}}
+  }
   async function refreshLiveOwnerContent(){
     try{
-      const {data:setting,error:se}=await sb.from("site_settings").select("data").eq("id",1).maybeSingle();
-      if(se) throw se;
-      const d=setting?.data||{};
-      renderFounderProfile(d);
-    }catch(e){console.warn("Owner profile refresh failed:",e.message)}
+      const {data:setting,error}=await sb.from("site_settings").select("data").eq("id",1).maybeSingle();
+      if(error) throw error;
+      applyPublicSettings(setting?.data||{});
+    }catch(e){console.warn("Live website settings refresh failed:",e.message);}
     try{
       const {data:vehicles,error}=await sb.from("vehicles").select("*").eq("active",true).order("sort_order",{ascending:true});
       if(error) throw error;
       const grid=document.getElementById("liveFleetGrid");
       if(grid){
         const rows=vehicles||[];
-        if(rows.length){
-          grid.innerHTML=rows.map(v=>'<article class="card"><img src="'+esc(v.image_url ? v.image_url + (v.image_url.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(v.updated_at || v.created_at || Date.now()) : '')+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+'</p><a href="#booking">Enquire →</a></div></article>').join("");
-        }else{
-          grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#d1d8e4;padding:24px">No vehicles are listed yet. Please contact us for availability.</p>';
-        }
+        grid.innerHTML=rows.length?rows.map(v=>'<article class="card"><img src="'+esc(v.image_url ? v.image_url + (v.image_url.includes("?") ? "&" : "?") + "live=" + Date.now() : "")+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+'</p><a href="#booking">Enquire →</a></div></article>').join(""):'<p style="grid-column:1/-1;text-align:center;color:#d1d8e4;padding:24px">No vehicles are listed yet. Please contact us for availability.</p>';
       }
-    }catch(e){console.warn("Live fleet refresh failed:",e.message)}
+    }catch(e){console.warn("Live fleet refresh failed:",e.message);}
   }
   await refreshLiveOwnerContent();
-  // Realtime events update immediately; polling/focus refresh is a fallback.
+
+  // Realtime is the primary update path; short polling and focus refresh are fallbacks.
   const liveChannel=sb.channel("public-owner-panel-sync")
     .on("postgres_changes",{event:"*",schema:"public",table:"vehicles"},()=>refreshLiveOwnerContent())
     .on("postgres_changes",{event:"*",schema:"public",table:"site_settings"},()=>refreshLiveOwnerContent())
-    .subscribe();
-  setInterval(()=>{if(document.visibilityState==="visible")refreshLiveOwnerContent()},10000);
+    .subscribe((status,error)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime connection issue:",status,error||"");});
+  setInterval(()=>{if(document.visibilityState==="visible")refreshLiveOwnerContent()},5000);
   window.addEventListener("focus",refreshLiveOwnerContent);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLiveOwnerContent()});
 

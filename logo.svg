@@ -1,1 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 120" role="img" aria-labelledby="title desc"><title id="title">Maa Jwalpa Taxi Service</title><desc id="desc">Temple and Himalayan emblem with Maa Jwalpa Taxi Service wordmark</desc><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4dda8"/><stop offset="1" stop-color="#b78a43"/></linearGradient></defs><circle cx="60" cy="60" r="53" fill="#171e36" stroke="url(#gold)" stroke-width="4"/><path d="M13 72 34 49l14 13 13-25 28 35 17-18 13 18" fill="none" stroke="#b8c5da" stroke-width="4" stroke-linejoin="round"/><path d="M38 89V62l22-21 22 21v27Z" fill="#dfc58d" stroke="#c6a15b" stroke-width="2"/><path d="M51 89V73q9-15 18 0v16" fill="#171e36"/><path d="M60 25v16m0-16 17 6-17 7" fill="none" stroke="#df9b45" stroke-width="3"/><path d="M60 53q-8 10 0 14 8-4 0-14" fill="#df9b45"/><path d="M137 22V98" stroke="#c6a15b" stroke-width="1.5" opacity=".8"/><text x="162" y="65" font-family="Georgia,serif" font-size="49" font-weight="bold" letter-spacing=".5" fill="#e7c47d">Maa Jwalpa</text><path d="M164 77h28" stroke="#c6a15b" stroke-width="2"/><text x="202" y="87" font-family="Arial,sans-serif" font-size="17" font-weight="600" letter-spacing="5" fill="#e7d8b7">TAXI SERVICE</text><path d="M430 80h36" stroke="#c6a15b" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" role="img" aria-labelledby="title desc">
+<title id="title">Maa Jwalpa Taxi Service</title><desc id="desc">Gold shield emblem with sacred flame, Himalayan mountains, taxi and Maa Jwalpa Taxi Service lettering.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".42" stop-color="#d9ad59"/><stop offset="1" stop-color="#a87527"/></linearGradient>
+ <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset="1" stop-color="#d88b28"/></linearGradient>
+ <linearGradient id="car" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e6a5"/><stop offset="1" stop-color="#b98634"/></linearGradient>
+</defs>
+<path d="M250 15 288 87 438 155 463 177 463 430 430 510 250 600 70 510 37 430 37 177 62 155 212 87Z" fill="#101a34" stroke="url(#gold)" stroke-width="12"/>
+<path d="M250 38 278 99 421 164 443 184 443 420 412 490 250 574 88 490 57 420 57 184 79 164 222 99Z" fill="none" stroke="#d4a64f" stroke-width="4"/>
+<g fill="url(#gold)" stroke="#a87931" stroke-width="2">
+ <path d="M250 34 C214 79 234 98 215 123 C196 151 218 177 250 183 C282 177 304 151 285 123 C266 98 286 79 250 34Z"/>
+ <path d="M250 74 C232 103 247 111 234 134 C225 150 239 162 250 165 C261 162 275 150 266 134 C253 111 268 103 250 74Z" fill="#fff0a8" stroke="none"/>
+</g>
+<g stroke="url(#gold)" stroke-width="7" stroke-linecap="round"><path d="M155 125 190 153M123 157 169 175M345 125 310 153M377 157 331 175M250 9v34M92 207l55-15M408 207l-55-15"/></g>
+<path d="M70 274 132 209 177 244 248 163 316 241 354 207 430 278 250 322Z" fill="#d7b15e" stroke="#9d762e" stroke-width="5"/>
+<path d="m118 262 60-58 28 23 42-51 45 57 24-19 54 52-92-23-34 35-40-30-40 28Z" fill="#f7e6b2"/>
+<path d="M46 270 Q250 224 454 270 L454 357 Q250 405 46 357Z" fill="#111a32" stroke="url(#gold)" stroke-width="9"/>
+<text x="250" y="334" text-anchor="middle" font-family="Georgia,serif" font-size="58" font-weight="bold" letter-spacing="1" fill="url(#gold)" stroke="#8e682e" stroke-width="1">MAA JWALPA</text>
+<path d="M75 382 154 350 205 371 250 345 295 371 346 350 425 382 375 421 125 421Z" fill="#c69b4c" stroke="#f0d28c" stroke-width="4"/>
+<path d="m91 385 63-26 50 20 46-26 46 26 50-20 63 26-42 22H133Z" fill="#17223c"/>
+<path d="M72 431 138 409 202 430 250 404 298 430 362 409 428 431 381 480 250 520 119 480Z" fill="#18233d" stroke="url(#gold)" stroke-width="6"/>
+<path d="M101 445 165 424 213 441 250 421 287 441 335 424 399 445" fill="none" stroke="#d8b15d" stroke-width="5"/>
+<path d="M104 469 Q130 430 178 435 L320 435 Q366 437 394 469 L384 487 116 487Z" fill="url(#car)" stroke="#9e762e" stroke-width="5"/>
+<path d="M173 437 199 414 299 414 329 438Z" fill="#24334d" stroke="#d5ac5a" stroke-width="4"/>
+<path d="M207 417h38v20h-55ZM253 417h42l23 20h-65Z" fill="#8092a2"/>
+<circle cx="160" cy="481" r="22" fill="#111a2e" stroke="#d6ad5b" stroke-width="7"/><circle cx="344" cy="481" r="22" fill="#111a2e" stroke="#d6ad5b" stroke-width="7"/>
+<path d="M135 500 Q250 543 365 500" fill="none" stroke="#d7ad59" stroke-width="5"/>
+<path d="M107 531 393 531 367 580 133 580Z" fill="#101a34" stroke="url(#gold)" stroke-width="8"/>
+<text x="250" y="568" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="bold" letter-spacing="4" fill="#e5c276">TAXI SERVICE</text>
+</svg>

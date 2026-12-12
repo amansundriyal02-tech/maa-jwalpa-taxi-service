@@ -118,7 +118,7 @@ const requestType=document.getElementById("requestType"),taxiFields=document.get
  const enquiry={request_type:d.get("request_type"),name:d.get("name"),mobile:d.get("mobile"),pickup:d.get("pickup")||null,destination:d.get("destination")||null,travel_date:d.get("date")||null,vehicle:d.get("vehicle")||null,details:d.get("details")||null,car_company:d.get("car_company")||null,car_model:d.get("car_model")||null,car_year:d.get("car_year")?Number(d.get("car_year")):null,service_kind:d.get("service_kind")||null,service_location:d.get("service_location")||null,mechanic_details:d.get("mechanic_details")||null};
  if(isMechanic){lines.push("Car company: "+(d.get("car_company")||"-"),"Car model: "+(d.get("car_model")||"-"),"Manufacturing year: "+(d.get("car_year")||"-"),"Service required: "+(d.get("service_kind")||"-"),"Car location: "+(d.get("service_location")||"-"),"Problem / work details: "+(d.get("mechanic_details")||"-"));}
  else{lines.push("Pickup: "+d.get("pickup"),"Destination: "+d.get("destination"),"Travel date: "+d.get("date"),"Vehicle: "+d.get("vehicle"),"Travel details: "+(d.get("details")||"-"));}
- const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\n"));
+ const waUrl="https://web.whatsapp.com/send?phone="+phone+"&text="+encodeURIComponent(lines.join("\n"));
  const waTab=window.open(waUrl,"_blank");
  button.disabled=true;button.textContent="Sending enquiry...";
  result.style.display="none";

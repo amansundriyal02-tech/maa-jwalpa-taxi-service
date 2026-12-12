@@ -94,9 +94,10 @@ footer{background:#11182e}
 <section class="section soft" id="payment"><div class="wrap"><div class="center"><div class="eyebrow">SECURE ONLINE PAYMENT</div><h2>Pay Your Confirmed Fare</h2><p>Pay online only after confirming the final taxi fare with Ashish.</p></div><div class="form" id="farePaymentBox" style="max-width:650px;margin:0 auto;background:#303a59;border:1px solid #697493;color:#f3ecdf">
 <div style="display:inline-flex;align-items:center;gap:8px;background:#f2d69a;color:#171e36;padding:9px 13px;border-radius:7px;font-weight:800;font-size:14px;margin-bottom:12px;box-shadow:0 3px 12px #080d1c35"><span aria-hidden="true">✓</span> PAYMENT RECIPIENT: POOJA ANTHWAL</div>
 <div style="background:#493d27;border:1px solid #d9ad59;border-left:5px solid #f2d69a;border-radius:7px;padding:12px 14px;margin:0 0 16px;color:#fff0c9;font-size:13px;line-height:1.6"><strong style="color:#ffe09a">PLEASE NOTE:</strong> Your online payment will be received through the Razorpay account registered to <strong style="color:#ffe09a;text-decoration:underline;text-underline-offset:3px">Pooja Anthwal</strong>. This is the account holder name you may see during payment.</div>
-<label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6">Confirmed fare (₹)
-<input id="confirmedFare" type="number" min="1" step="0.01" inputmode="decimal" placeholder="Enter amount confirmed by owner" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'">
+<label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6">Booking Reference ID
+<input id="paymentBookingId" type="text" autocomplete="off" placeholder="Enter the booking ID received after enquiry" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'">
 </label>
+<p style="font-size:12px;color:#d1d8e4;margin:8px 0 12px">The owner sets the confirmed fare against your booking. The website fetches that exact amount securely; customers cannot change the payment amount here.</p>
 <button class="submit" id="payConfirmedFare" type="button" style="margin-top:10px">Pay confirmed fare securely</button>
 <p id="paymentMessage" role="status" aria-live="polite" class="note" style="margin-top:10px"></p>
 </div></div></section>
@@ -109,7 +110,7 @@ footer{background:#11182e}
 <a class="wa" href="https://wa.me/918126277545?text=Hello%20Maa%20Jwalpa%20Taxi%20Service%2C%20I%20want%20to%20enquire%20about%20a%20taxi." target="_blank" rel="noopener" aria-label="WhatsApp">◉</a>
 <script>
 const phone="918126277545";document.getElementById("year").textContent=new Date().getFullYear();
-const requestType=document.getElementById("requestType"),taxiFields=document.getElementById("taxiFields"),mechanicFields=document.getElementById("mechanicFields");function toggleEnquiryFields(){const isMechanic=requestType.value.includes("Mechanic");taxiFields.hidden=isMechanic;mechanicFields.hidden=!isMechanic;taxiFields.querySelectorAll("input,select").forEach(el=>el.required=!isMechanic);mechanicFields.querySelectorAll("input,select").forEach(el=>el.required=isMechanic&&["car_company","car_model","service_kind","service_location"].includes(el.name));}requestType.addEventListener("change",toggleEnquiryFields);document.getElementById("carServiceEnquiry").addEventListener("click",()=>{requestType.value="4-Wheeler Mechanic / Car Service";toggleEnquiryFields()});toggleEnquiryFields();document.getElementById("bookingForm").addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget),isMechanic=d.get("request_type").includes("Mechanic");let lines=["*Maa Jwalpa Taxi Service Enquiry*","Enquiry type: "+d.get("request_type"),"Name: "+d.get("name"),"Mobile: "+d.get("mobile")];const enquiry={request_type:d.get("request_type"),name:d.get("name"),mobile:d.get("mobile"),pickup:d.get("pickup")||null,destination:d.get("destination")||null,travel_date:d.get("date")||null,vehicle:d.get("vehicle")||null,details:d.get("details")||null,car_company:d.get("car_company")||null,car_model:d.get("car_model")||null,car_year:d.get("car_year")?Number(d.get("car_year")):null,service_kind:d.get("service_kind")||null,service_location:d.get("service_location")||null,mechanic_details:d.get("mechanic_details")||null,status:"New"};if(isMechanic){lines.push("Car company: "+d.get("car_company"),"Car model: "+d.get("car_model"),"Manufacturing year: "+(d.get("car_year")||"-"),"Service required: "+d.get("service_kind"),"Car location: "+d.get("service_location"),"Problem / work details: "+(d.get("mechanic_details")||"-"));}else{lines.push("Pickup: "+d.get("pickup"),"Destination: "+d.get("destination"),"Travel date: "+d.get("date"),"Vehicle: "+d.get("vehicle"),"Travel details: "+(d.get("details")||"-"));}const waWindow=window.open("about:blank","_blank");try{const {error}=await window.supabase.createClient("https://thicjgiqsddktwhukugc.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoaWNqZ2lxc2Rka3R3aHVrdWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTE2NTksImV4cCI6MjExMTkyNzY1OX0.YSweOoTdecYMYklR9vljBCd5Jx_j9nZ6vWAADFmMVq8").from("service_enquiries").insert(enquiry);if(error)throw error;}catch(err){console.error("Enquiry database save failed:",err);alert("Your WhatsApp enquiry will open, but saving to the owner dashboard failed. Please contact us directly.");}const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\n"));if(waWindow)waWindow.location.href=waUrl;else window.location.href=waUrl;});
+const requestType=document.getElementById("requestType"),taxiFields=document.getElementById("taxiFields"),mechanicFields=document.getElementById("mechanicFields");function toggleEnquiryFields(){const isMechanic=requestType.value.includes("Mechanic");taxiFields.hidden=isMechanic;mechanicFields.hidden=!isMechanic;taxiFields.querySelectorAll("input,select").forEach(el=>el.required=!isMechanic);mechanicFields.querySelectorAll("input,select").forEach(el=>el.required=isMechanic&&["car_company","car_model","service_kind","service_location"].includes(el.name));}requestType.addEventListener("change",toggleEnquiryFields);document.getElementById("carServiceEnquiry").addEventListener("click",()=>{requestType.value="4-Wheeler Mechanic / Car Service";toggleEnquiryFields()});toggleEnquiryFields();document.getElementById("bookingForm").addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(e.currentTarget),isMechanic=d.get("request_type").includes("Mechanic");let lines=["*Maa Jwalpa Taxi Service Enquiry*","Enquiry type: "+d.get("request_type"),"Name: "+d.get("name"),"Mobile: "+d.get("mobile")];const enquiry={request_type:d.get("request_type"),name:d.get("name"),mobile:d.get("mobile"),pickup:d.get("pickup")||null,destination:d.get("destination")||null,travel_date:d.get("date")||null,vehicle:d.get("vehicle")||null,details:d.get("details")||null,car_company:d.get("car_company")||null,car_model:d.get("car_model")||null,car_year:d.get("car_year")?Number(d.get("car_year")):null,service_kind:d.get("service_kind")||null,service_location:d.get("service_location")||null,mechanic_details:d.get("mechanic_details")||null,status:"New"};if(isMechanic){lines.push("Car company: "+d.get("car_company"),"Car model: "+d.get("car_model"),"Manufacturing year: "+(d.get("car_year")||"-"),"Service required: "+d.get("service_kind"),"Car location: "+d.get("service_location"),"Problem / work details: "+(d.get("mechanic_details")||"-"));}else{lines.push("Pickup: "+d.get("pickup"),"Destination: "+d.get("destination"),"Travel date: "+d.get("date"),"Vehicle: "+d.get("vehicle"),"Travel details: "+(d.get("details")||"-"));}const waWindow=window.open("about:blank","_blank");try{const {data:saved,error}=await window.supabase.createClient("https://thicjgiqsddktwhukugc.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoaWNqZ2lxc2Rka3R3aHVrdWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTE2NTksImV4cCI6MjExMTkyNzY1OX0.YSweOoTdecYMYklR9vljBCd5Jx_j9nZ6vWAADFmMVq8").from("service_enquiries").insert(enquiry).select("id").single();if(!saved?.id)throw new Error("Booking reference was not returned.");document.getElementById("paymentBookingId").value=saved.id;lines.push("Booking Reference ID: "+saved.id);if(error)throw error;}catch(err){console.error("Enquiry database save failed:",err);alert("Your WhatsApp enquiry will open, but saving to the owner dashboard failed. Please contact us directly.");}const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\n"));if(waWindow)waWindow.location.href=waUrl;else window.location.href=waUrl;});
 document.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>document.querySelector('[name="destination"]').value=a.dataset.dest));
 document.querySelector('[name="date"]').min=new Date().toISOString().slice(0,10);
 const translations=[["Choose your ride","अपनी सवारी चुनें"],["Travel services","हमारी ट्रैवल सेवाएँ"],["Popular routes from Dehradun","देहरादून से लोकप्रिय रूट"],["Tell us about your journey.","हमें अपनी यात्रा के बारे में बताएं।"],["Plan Your Ride","अपना सफ़र प्लान करें"]];let hindi=false;document.getElementById("lang").onclick=()=>{hindi=!hindi;document.getElementById("lang").textContent=hindi?"English":"हिन्दी";document.querySelectorAll(".center h2").forEach((el,i)=>{if(translations[i])el.textContent=hindi?translations[i][1]:translations[i][0]});document.querySelector(".booking h2").textContent=hindi?translations[3][1]:translations[3][0];document.querySelector(".hero .btn").textContent=hindi?translations[4][1]:translations[4][0]};
@@ -275,60 +276,49 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   const RAZORPAY_KEY_ID = "rzp_live_UB8nHNJrKeft06";
   const SUPABASE_FUNCTION_BASE = "https://thicjgiqsddktwhukugc.supabase.co/functions/v1";
   const payButton = document.getElementById("payConfirmedFare");
-  const amountInput = document.getElementById("confirmedFare");
+  const bookingInput = document.getElementById("paymentBookingId");
   const message = document.getElementById("paymentMessage");
-  if (!payButton || !amountInput || !message) return;
-
+  if (!payButton || !bookingInput || !message) return;
   const showMessage = (text, isError = false) => {
     message.textContent = text;
     message.style.color = isError ? "#ffb6b6" : "#b8e6c9";
   };
-
   payButton.addEventListener("click", async () => {
-    const rupees = Number(amountInput.value);
-    if (!Number.isFinite(rupees) || rupees < 1 || Math.round(rupees * 100) !== rupees * 100) {
-      showMessage("Please enter a valid confirmed fare of at least ₹1.", true);
+    const bookingId = bookingInput.value.trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(bookingId)) {
+      showMessage("Enter the valid Booking Reference ID received after submitting your enquiry.", true);
       return;
     }
-    if (RAZORPAY_KEY_ID === "ADD_NEW_TEST_KEY_ID_HERE") {
-      showMessage("Payment setup is nearly ready. Add your newly generated Razorpay Test Key ID first.", true);
-      return;
-    }
+    const customerName = document.querySelector('#bookingForm [name="name"]')?.value.trim() || "";
+    const customerMobile = document.querySelector('#bookingForm [name="mobile"]')?.value.replace(/\D/g, "").slice(-10) || "";
     if (!window.Razorpay) {
       showMessage("Razorpay Checkout could not load. Please refresh and try again.", true);
       return;
     }
-
     payButton.disabled = true;
-    payButton.textContent = "Creating secure payment...";
-    showMessage("Connecting securely to Razorpay...");
+    payButton.textContent = "Checking booking and confirmed fare...";
+    showMessage("Fetching the fare saved by the owner...");
     try {
-      const amount = Math.round(rupees * 100);
       const orderResponse = await fetch(SUPABASE_FUNCTION_BASE + "/razorpay-create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount })
+        body: JSON.stringify({ booking_id: bookingId })
       });
       const order = await orderResponse.json();
       if (!orderResponse.ok || !order.order_id) throw new Error(order.error || "Unable to create payment order.");
-
-      const customerName = document.querySelector('#bookingForm [name="name"]')?.value.trim() || "";
-      const customerMobile = document.querySelector('#bookingForm [name="mobile"]')?.value.replace(/\D/g, "").slice(-10) || "";
-      if (!customerName || customerMobile.length !== 10) {
-        throw new Error("Please enter the passenger's name and a valid 10-digit mobile number in the booking form before paying.");
-      }
-
+      showMessage("Owner-confirmed fare: ₹" + (order.amount / 100).toFixed(2) + ". Opening secure checkout...");
       const checkout = new Razorpay({
         key: RAZORPAY_KEY_ID,
         amount: order.amount,
         currency: order.currency,
         name: "Maa Jwalpa Taxi Service",
-        description: "Taxi fare confirmed by owner",
+        description: "Owner-confirmed taxi fare · Booking " + bookingId.slice(0, 8),
         order_id: order.order_id,
         prefill: { name: customerName, contact: customerMobile },
+        notes: { booking_id: bookingId },
         theme: { color: "#c6a15b" },
         handler: async (response) => {
-          showMessage("Payment received by Razorpay. Verifying signature...");
+          showMessage("Payment received by Razorpay. Confirming payment status with Razorpay...");
           try {
             const verifyResponse = await fetch(SUPABASE_FUNCTION_BASE + "/razorpay-verify-payment", {
               method: "POST",
@@ -340,13 +330,13 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
               })
             });
             const verification = await verifyResponse.json();
-            if (!verifyResponse.ok || verification.verified !== true) {
-              throw new Error(verification.error || "Payment verification failed. Do not treat this payment as confirmed.");
+            if (!verifyResponse.ok || verification.verified !== true || verification.status !== "paid") {
+              throw new Error(verification.error || "Payment is not yet confirmed. Contact the owner with your payment ID.");
             }
-            showMessage("Payment verified successfully. Payment ID: " + verification.payment_id);
+            showMessage("Payment successful and booking updated as PAID. Payment ID: " + verification.payment_id);
           } catch (error) {
             console.error("Razorpay verification error:", error);
-            showMessage(error.message || "Could not verify payment. Please contact the owner with your payment ID.", true);
+            showMessage(error.message || "Could not verify payment. Contact the owner with your payment ID.", true);
           } finally {
             payButton.disabled = false;
             payButton.textContent = "Pay confirmed fare securely";

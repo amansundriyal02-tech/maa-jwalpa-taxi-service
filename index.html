@@ -218,6 +218,15 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
         grid.innerHTML=rows.length?rows.map(v=>'<article class="card"><img src="'+esc(v.image_url ? v.image_url + (v.image_url.includes("?") ? "&" : "?") + "live=" + Date.now() : "")+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+'</p><a href="#booking">Enquire →</a></div></article>').join(""):'<p style="grid-column:1/-1;text-align:center;color:#d1d8e4;padding:24px">No vehicles are listed yet. Please contact us for availability.</p>';
       }
     }catch(e){console.warn("Live fleet refresh failed:",e.message);}
+    try{
+      const {data:photos,error}=await sb.from("gallery").select("*").order("created_at",{ascending:false});
+      if(error) throw error;
+      let section=document.getElementById("gallery");
+      if(photos&&photos.length){
+        if(!section){section=document.createElement("section");section.className="section soft";section.id="gallery";const booking=document.querySelector("#booking");if(booking)booking.before(section);}
+        if(section)section.innerHTML='<div class="wrap"><div class="center"><div class="eyebrow">ON THE ROAD</div><h2>Travel Gallery</h2><p>Photos from our vehicles and journeys.</p></div><div class="grid">' + photos.map(p=>'<article class="card"><img src="'+esc(p.image_url ? p.image_url + (p.image_url.includes("?") ? "&" : "?") + "live=" + Date.now() : "")+'" alt="'+esc(p.title)+'" loading="lazy"><div><h3>'+esc(p.title)+'</h3></div></article>').join("") + '</div></div>';
+      }else if(section){section.remove();}
+    }catch(e){console.warn("Live gallery refresh failed:",e.message);}
   }
   await refreshLiveOwnerContent();
 
@@ -225,73 +234,15 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   const liveChannel=sb.channel("public-owner-panel-sync")
     .on("postgres_changes",{event:"*",schema:"public",table:"vehicles"},()=>refreshLiveOwnerContent())
     .on("postgres_changes",{event:"*",schema:"public",table:"site_settings"},()=>refreshLiveOwnerContent())
+    .on("postgres_changes",{event:"*",schema:"public",table:"gallery"},()=>refreshLiveOwnerContent())
     .subscribe((status,error)=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Realtime connection issue:",status,error||"");});
   setInterval(()=>{if(document.visibilityState==="visible")refreshLiveOwnerContent()},5000);
   window.addEventListener("focus",refreshLiveOwnerContent);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLiveOwnerContent()});
 
+  }catch(fatalError){console.error("Public website Supabase initialization failed:",fatalError);}
 })();
 </script>
 
-<script>
-/* Central live sync: every owner-editable public section is re-read from Supabase. */
-(async function maaJwalpaLiveSync(){
-  const base="https://thicjgiqsddktwhukugc.supabase.co/rest/v1/";
-  const key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoaWNqZ2lxc2Rka3R3aHVrdWdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTE2NTksImV4cCI6MjExMTkyNzY1OX0.YSweOoTdecYMYklR9vljBCd5Jx_j9nZ6vWAADFmMVq8";
-  const headers={apikey:key,Authorization:"Bearer "+key,Accept:"application/json"};
-  const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const get=async(path)=>{const r=await fetch(base+path,{headers,cache:"no-store"});if(!r.ok)throw new Error(path+" returned HTTP "+r.status);return r.json()};
-  function renderVehicles(rows){
-    const grid=document.getElementById("liveFleetGrid");if(!grid)return;
-    grid.innerHTML=(rows||[]).filter(v=>v.active).map(v=>{
-      const img=v.image_url?(v.image_url+(v.image_url.includes("?")?"&":"?")+"live="+Date.now()):"";
-      return '<article class="card"><img src="'+esc(img)+'" alt="'+esc(v.name)+'" loading="eager"><div><span class="tag">'+esc(v.category||v.seats||"")+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.description||"")+'</p><a href="#booking">Enquire →</a></div></article>';
-    }).join("")||'<p>No vehicles are currently listed.</p>';
-  }
-  function renderGallery(rows){
-    let section=document.getElementById("gallery");
-    if(!rows||!rows.length){if(section)section.remove();return;}
-    if(!section){section=document.createElement("section");section.id="gallery";section.className="section soft";const booking=document.querySelector("#booking");if(booking)booking.before(section);else document.querySelector("main")?.append(section);}
-    section.innerHTML='<div class="wrap"><div class="center"><div class="eyebrow">ON THE ROAD</div><h2>Travel Gallery</h2><p>Photos from our vehicles and journeys.</p></div><div class="grid">'+rows.map(p=>'<article class="card"><img src="'+esc(p.image_url)+'?live='+Date.now()+'" alt="'+esc(p.title)+'" loading="lazy"><div><h3>'+esc(p.title)+'</h3></div></article>').join("")+'</div></div>';
-  }
-  function renderSettings(row){
-    const d=row?.data||{};
-    if(d.business_name)document.title=d.business_name+" | Dehradun";
-    const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&value!==undefined&&value!==null)el.textContent=value;};
-    setText(".hero h1",d.hero_title);setText(".hero .wrap>p",d.hero_text);setText(".band h2",d.tagline);setText(".top .wrap>span",d.location);
-    const phone=String(d.contact_phone||d.phone||"8126277545").replace(/D/g,"").slice(-10);
-    const wa=String(d.whatsapp||"918126277545").replace(/D/g,"");
-    document.querySelectorAll('a[href^="tel:"]:not(.secondary-phone)').forEach(a=>{a.href="tel:+91"+phone;a.textContent="+91 "+phone.slice(0,4)+" "+phone.slice(4);});
-    document.querySelectorAll('a[href*="wa.me/"]:not(.owner-whatsapp)').forEach(a=>{try{const old=new URL(a.href);a.href="https://wa.me/"+wa+(old.search||"");}catch(e){}});
-    const services=String(d.services||"").split(/?
-/).map(x=>x.trim()).filter(Boolean);
-    if(services.length){const box=document.querySelector("#services .services");if(box)box.innerHTML=services.map(x=>'<div class="service"><h3>'+esc(x)+'</h3><p>Contact us to plan this journey from Dehradun.</p></div>').join("");}
-    const routes=String(d.routes||"").split(/?
-/).map(x=>x.trim()).filter(Boolean);
-    if(routes.length){const box=document.querySelector("#routes .wrap.routes>div:last-child");if(box){box.innerHTML=routes.map((x,i)=>'<a class="route" href="#booking" data-dest="'+esc(x)+'"><span>'+String(i+1).padStart(2,"0")+'</span>Dehradun – '+esc(x)+' ↗</a>').join("");box.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>{const dest=document.querySelector('[name="destination"]');if(dest)dest.value=a.dataset.dest;}));}}
-    const name=document.getElementById("aboutFounderName"),title=document.getElementById("aboutFounderTitle"),bio=document.getElementById("aboutFounderBio"),slot=document.getElementById("founderPhotoSlot");
-    if(name)name.textContent=d.founder_name||"Ashish Anthwal";if(title)title.textContent=d.founder_title||"Founder, Maa Jwalpa Taxi Service";if(bio)bio.textContent=d.founder_bio||"";
-    if(slot&&d.founder_image_url){let img=slot.querySelector("img");if(!img){img=document.createElement("img");img.style.cssText="display:block;width:100%;max-width:390px;height:auto;max-height:470px;object-fit:cover;object-position:center top;border-radius:14px;border:2px solid #c6a15b;box-shadow:0 18px 40px #080d1c66";slot.replaceChildren(img);}img.alt=(d.founder_name||"Founder")+" - Maa Jwalpa Taxi Service";img.src=d.founder_image_url+(d.founder_image_url.includes("?")?"&":"?")+"live="+Date.now();slot.style.display="block";}
-  }
-  let busy=false;
-  async function refreshAll(){
-    if(busy||document.visibilityState==="hidden")return;busy=true;
-    try{
-      const [settings,vehicles,gallery]=await Promise.all([
-        get("site_settings?select=data&id=eq.1"),
-        get("vehicles?select=id,name,category,seats,description,image_url,active,sort_order&active=eq.true&order=sort_order.asc"),
-        get("gallery?select=id,title,image_url,created_at&order=created_at.desc")
-      ]);
-      renderSettings(settings?.[0]);renderVehicles(vehicles);renderGallery(gallery);
-      document.documentElement.dataset.ownerSync="ok";
-      console.info("Maa Jwalpa: all public owner content synced",new Date().toISOString());
-    }catch(e){document.documentElement.dataset.ownerSync="error";console.error("Maa Jwalpa live sync failed:",e);}
-    finally{busy=false;}
-  }
-  await refreshAll();
-  setInterval(refreshAll,5000);
-  window.addEventListener("focus",refreshAll);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshAll();});
-})();
-</script>
+
 </body></html>

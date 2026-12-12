@@ -198,9 +198,9 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
     const wa=String(d.whatsapp||"918126277545").replace(/\\D/g,"");
     document.querySelectorAll('a[href^="tel:"]:not(.secondary-phone)').forEach(a=>{a.href="tel:+91"+phone;a.textContent="+91 "+phone.slice(0,4)+" "+phone.slice(4)});
     document.querySelectorAll('a[href*="wa.me/"]:not(.owner-whatsapp)').forEach(a=>{try{const old=new URL(a.href);a.href="https://wa.me/"+wa+(old.search||"")}catch(e){}});
-    const services=String(d.services||"").split("\\n").map(x=>x.trim()).filter(Boolean);
+    const services=String(d.services||"").split("\n").map(x=>x.trim()).filter(Boolean);
     if(services.length){const box=document.querySelector("#services .services");if(box)box.innerHTML=services.map(x=>'<div class="service"><h3>'+esc(x)+'</h3><p>Contact us to plan this journey from Dehradun.</p></div>').join("");}
-    const routes=String(d.routes||"").split("\\n").map(x=>x.trim()).filter(Boolean);
+    const routes=String(d.routes||"").split("\n").map(x=>x.trim()).filter(Boolean);
     if(routes.length){const box=document.querySelector("#routes .wrap.routes>div:last-child");if(box){box.innerHTML=routes.map((x,i)=>'<a class="route" href="#booking" data-dest="'+esc(x)+'"><span>'+String(i+1).padStart(2,"0")+'</span>Dehradun – '+esc(x)+' ↗</a>').join("");box.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>{const dest=document.querySelector('[name="destination"]');if(dest)dest.value=a.dataset.dest;}));}}
   }
   async function refreshLiveOwnerContent(){

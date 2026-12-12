@@ -94,10 +94,13 @@ footer{background:#11182e}
 <section class="section soft" id="payment"><div class="wrap"><div class="center"><div class="eyebrow">SECURE ONLINE PAYMENT</div><h2>Pay Your Confirmed Fare</h2><p>Pay online only after confirming the final taxi fare with Ashish.</p></div><div class="form" id="farePaymentBox" style="max-width:650px;margin:0 auto;background:#303a59;border:1px solid #697493;color:#f3ecdf">
 <div style="display:inline-flex;align-items:center;gap:8px;background:#f2d69a;color:#171e36;padding:9px 13px;border-radius:7px;font-weight:800;font-size:14px;margin-bottom:12px;box-shadow:0 3px 12px #080d1c35"><span aria-hidden="true">✓</span> PAYMENT RECIPIENT: POOJA ANTHWAL</div>
 <div style="background:#493d27;border:1px solid #d9ad59;border-left:5px solid #f2d69a;border-radius:7px;padding:12px 14px;margin:0 0 16px;color:#fff0c9;font-size:13px;line-height:1.6"><strong style="color:#ffe09a">PLEASE NOTE:</strong> Your online payment will be received through the Razorpay account registered to <strong style="color:#ffe09a;text-decoration:underline;text-underline-offset:3px">Pooja Anthwal</strong>. This is the account holder name you may see during payment.</div>
-<label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6">Booking Reference ID
-<input id="paymentBookingId" type="text" autocomplete="off" placeholder="Enter the booking ID received after enquiry" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'">
+<label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6">Payment Amount (₹)
+<input id="paymentAmount" type="number" min="1" max="500000" step="0.01" inputmode="decimal" placeholder="Enter amount in rupees" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'" required>
 </label>
-<p style="font-size:12px;color:#d1d8e4;margin:8px 0 12px">The owner sets the confirmed fare against your booking. The website fetches that exact amount securely; customers cannot change the payment amount here.</p>
+<label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6;margin-top:12px">Booking Reference ID (Optional)
+<input id="paymentBookingId" type="text" autocomplete="off" placeholder="Enter booking ID if you have one" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'">
+</label>
+<p style="font-size:12px;color:#d1d8e4;margin:8px 0 12px">Enter the exact amount agreed with the owner. If you add a booking ID, the amount must match the owner's confirmed fare for that booking.</p>
 <button class="submit" id="payConfirmedFare" type="button" style="margin-top:10px">Pay confirmed fare securely</button>
 <p id="paymentMessage" role="status" aria-live="polite" class="note" style="margin-top:10px"></p>
 </div></div></section>
@@ -308,8 +311,15 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
   };
   payButton.addEventListener("click", async () => {
     const bookingId = bookingInput.value.trim();
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(bookingId)) {
-      showMessage("Enter the valid Booking Reference ID received after submitting your enquiry.", true);
+    const amountInput = document.getElementById("paymentAmount");
+    const enteredAmount = Number(amountInput?.value);
+    if (!Number.isFinite(enteredAmount) || enteredAmount < 1 || enteredAmount > 500000 || Math.round(enteredAmount * 100) !== enteredAmount * 100) {
+      showMessage("Enter a valid amount between ₹1 and ₹5,00,000 (up to 2 decimal places).", true);
+      amountInput?.focus();
+      return;
+    }
+    if (bookingId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(bookingId)) {
+      showMessage("Booking Reference ID format is invalid. Leave it blank if you do not have one.", true);
       return;
     }
     const customerName = document.querySelector('#bookingForm [name="name"]')?.value.trim() || "";
@@ -325,7 +335,7 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
       const orderResponse = await fetch(SUPABASE_FUNCTION_BASE + "/razorpay-create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ booking_id: bookingId })
+        body: JSON.stringify({ booking_id: bookingId || null, amount_rupees: enteredAmount })
       });
       const order = await orderResponse.json();
       if (!orderResponse.ok || !order.order_id) throw new Error(order.error || "Unable to create payment order.");
@@ -335,10 +345,10 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
         amount: order.amount,
         currency: order.currency,
         name: "Maa Jwalpa Taxi Service",
-        description: "Owner-confirmed taxi fare · Booking " + bookingId.slice(0, 8),
+        description: "Maa Jwalpa Taxi Service payment" + (bookingId ? " · Booking " + bookingId.slice(0, 8) : ""),
         order_id: order.order_id,
         prefill: { name: customerName, contact: customerMobile },
-        notes: { booking_id: bookingId },
+        notes: { booking_id: bookingId || "", customer_name: customerName, customer_mobile: customerMobile },
         theme: { color: "#c6a15b" },
         handler: async (response) => {
           showMessage("Payment received by Razorpay. Confirming payment status with Razorpay...");
@@ -356,7 +366,7 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
             if (!verifyResponse.ok || verification.verified !== true || verification.status !== "paid") {
               throw new Error(verification.error || "Payment is not yet confirmed. Contact the owner with your payment ID.");
             }
-            showMessage("Payment successful and booking updated as PAID. Payment ID: " + verification.payment_id);
+            showMessage((verification.booking_id ? "Payment successful and booking updated as PAID. " : "Payment successful. ") + "Payment ID: " + verification.payment_id);
           } catch (error) {
             console.error("Razorpay verification error:", error);
             showMessage(error.message || "Could not verify payment. Contact the owner with your payment ID.", true);

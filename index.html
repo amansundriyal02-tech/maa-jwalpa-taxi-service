@@ -118,24 +118,20 @@ const requestType=document.getElementById("requestType"),taxiFields=document.get
  const enquiry={request_type:d.get("request_type"),name:d.get("name"),mobile:d.get("mobile"),pickup:d.get("pickup")||null,destination:d.get("destination")||null,travel_date:d.get("date")||null,vehicle:d.get("vehicle")||null,details:d.get("details")||null,car_company:d.get("car_company")||null,car_model:d.get("car_model")||null,car_year:d.get("car_year")?Number(d.get("car_year")):null,service_kind:d.get("service_kind")||null,service_location:d.get("service_location")||null,mechanic_details:d.get("mechanic_details")||null};
  if(isMechanic){lines.push("Car company: "+(d.get("car_company")||"-"),"Car model: "+(d.get("car_model")||"-"),"Manufacturing year: "+(d.get("car_year")||"-"),"Service required: "+(d.get("service_kind")||"-"),"Car location: "+(d.get("service_location")||"-"),"Problem / work details: "+(d.get("mechanic_details")||"-"));}
  else{lines.push("Pickup: "+d.get("pickup"),"Destination: "+d.get("destination"),"Travel date: "+d.get("date"),"Vehicle: "+d.get("vehicle"),"Travel details: "+(d.get("details")||"-"));}
- const waTab=window.open("about:blank","_blank");button.disabled=true;button.textContent="Saving enquiry...";
- result.style.display="block";result.style.borderColor="#c6a15b";result.textContent="Please wait. Saving your enquiry to the booking database...";
+ const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\n"));
+ const waTab=window.open(waUrl,"_blank");
+ button.disabled=true;button.textContent="Sending enquiry...";
+ result.style.display="none";
  try{
   const saveResponse=await fetch("https://thicjgiqsddktwhukugc.supabase.co/functions/v1/create-booking-enquiry",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(enquiry)});
   const saved=await saveResponse.json().catch(()=>({}));
-  if(!saveResponse.ok||!saved.booking_id)throw new Error(saved.error||"Booking could not be saved. Please call the owner.");
-  const bookingId=saved.booking_id;
-  const paymentId=document.getElementById("paymentBookingId");if(paymentId)paymentId.value=bookingId;
-  result.style.borderColor="#3ca66b";
-  result.innerHTML="<strong>Enquiry saved successfully!</strong><br><span style='display:block;margin-top:8px;font-size:12px'>Opening WhatsApp...</span>";
-  const waUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(lines.join("\n"));
-  if(waTab){waTab.location.href=waUrl;}else{window.location.href=waUrl;}
-  button.textContent="Enquiry Saved";
+  if(!saveResponse.ok||!saved.booking_id)throw new Error(saved.error||"Booking could not be saved.");
+  const paymentId=document.getElementById("paymentBookingId");if(paymentId)paymentId.value=saved.booking_id;
+  button.textContent="Enquiry Sent";
  }catch(err){
-  if(waTab&&!waTab.closed)waTab.close();
   console.error("Enquiry database save failed:",err);
-  result.style.borderColor="#d66";result.textContent="Enquiry was NOT saved: "+(err.message||"Please try again.")+" Please do not assume the owner has received this booking. You can call the owner directly.";
-  button.disabled=false;button.textContent="Retry Save Enquiry";
+  button.disabled=false;button.textContent="Retry Enquiry";
+  result.style.display="block";result.style.borderColor="#d66";result.textContent="WhatsApp opened, but the owner dashboard could not save this enquiry. Please contact the owner directly.";
  }
 });
 document.querySelectorAll("[data-dest]").forEach(a=>a.addEventListener("click",()=>document.querySelector('[name="destination"]').value=a.dataset.dest));

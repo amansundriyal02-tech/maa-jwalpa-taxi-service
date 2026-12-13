@@ -97,8 +97,10 @@ footer{background:#11182e}
 <label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6">Payment Amount (₹)
 <input id="paymentAmount" type="number" min="1" max="500000" step="0.01" inputmode="decimal" placeholder="Enter amount in rupees" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'" required>
 </label>
+<div class="formrow" style="margin-top:12px"><label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6">Payer full name<input id="paymentCustomerName" type="text" autocomplete="name" placeholder="e.g. Pooja Anthwal" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'" required></label><label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6">Payer mobile number<input id="paymentCustomerMobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="Payer mobile number" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'" required></label></div>
+<label style="display:block;font-size:12px;font-weight:700;color:#f0e7d6;margin-top:12px">Payer email address<input id="paymentCustomerEmail" type="email" autocomplete="email" placeholder="Payer email address" style="width:100%;padding:12px;border:1px solid #697493;border-radius:5px;margin-top:5px;background:#252c4a;color:#fff;font:13px 'DM Sans'" required></label>
 <input id="paymentBookingId" type="hidden" value="">
-<p style="font-size:12px;color:#d1d8e4;margin:8px 0 12px">Enter the exact amount agreed with the owner. If you add a booking ID, the amount must match the owner's confirmed fare for that booking.</p>
+<p style="font-size:12px;color:#d1d8e4;margin:8px 0 12px">Enter the payer’s own name, mobile number and email. These details will be prefilled in Razorpay Checkout.</p>
 <button class="submit" id="payConfirmedFare" type="button" style="margin-top:10px">Pay confirmed fare securely</button>
 <p id="paymentMessage" role="status" aria-live="polite" class="note" style="margin-top:10px"></p>
 </div></div></section>
@@ -320,12 +322,14 @@ const translations=[["Choose your ride","अपनी सवारी चुन�
       showMessage("Booking Reference ID format is invalid. Leave it blank if you do not have one.", true);
       return;
     }
-    const customerName = document.querySelector('#bookingForm [name="name"]')?.value.trim() || "";
-    const customerMobile = document.querySelector('#bookingForm [name="mobile"]')?.value.replace(/\D/g, "").slice(-10) || "";
-    const customerEmail = document.querySelector('#bookingForm [name="email"]')?.value.trim() || "";
-    if (!customerName || !customerMobile || !customerEmail) {
-      showMessage("Enter the payer name, mobile number and email in the booking form before paying.", true);
-      document.querySelector('#bookingForm [name="email"]')?.focus();
+    const customerName = document.getElementById("paymentCustomerName")?.value.trim() || "";
+    const customerMobile = document.getElementById("paymentCustomerMobile")?.value.replace(/\D/g, "").slice(-10) || "";
+    const customerEmail = document.getElementById("paymentCustomerEmail")?.value.trim() || "";
+    if (!customerName || customerMobile.length !== 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      showMessage("Enter the payer's correct full name, 10-digit mobile number and email address below.", true);
+      if (!customerName) document.getElementById("paymentCustomerName")?.focus();
+      else if (customerMobile.length !== 10) document.getElementById("paymentCustomerMobile")?.focus();
+      else document.getElementById("paymentCustomerEmail")?.focus();
       return;
     }
     if (!window.Razorpay) {
